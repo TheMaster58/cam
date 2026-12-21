@@ -456,7 +456,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | Phase | Delivers | Depends on | Rough size |
 |---|---|---|---|
 | 0 ✅ | Repo, tooling, DBs, **SDK facts confirmed** ([docs/sdk-notes.md](docs/sdk-notes.md)) | — | 0.5–1 day |
-| 1 | Models + bundled migrations | 0 | 1 day |
+| 1 ✅ | Models + bundled migrations | 0 | 1 day |
 | 2 | Secrets | 1 | 0.5 day |
 | 3 | Prompt versioning | 1 | 0.5 day |
 | 4 | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
