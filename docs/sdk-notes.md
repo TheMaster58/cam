@@ -145,7 +145,7 @@ async def provider(args):   # args: {"host": "https://github.com", "session_id":
 github={"token_provider": provider}
 ```
 - It is called **during `create_session`** (reason `INITIAL`). A bad token fails `create_session` at once with `JsonRpcError ... GitHub token validation failed ... 401 Unauthorized`. CAM maps this to `AuthError`.
-- **Not yet verified with a valid token:** the `REFRESH` path, and an OAuth-app `gho_` token. To be checked in Cognitest milestone 1. A fine-grained PAT (`github_pat_`) with Copilot access could check it earlier.
+- **Confirmed with an OAuth-app `gho_` token** (2026-12-22): scopes `read:user user:email read:org` are enough to run a session; no Copilot-specific scope is needed. Get a token with `scripts/github_login.py <client id>`. **Not yet verified:** the `REFRESH` path.
 
 ## 8. Things to keep in mind for `_sdk.py`
 - Always pass `timeout=` to `send_and_wait`; the default of 60s is too short for agent steps.
