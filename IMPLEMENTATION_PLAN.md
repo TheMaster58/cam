@@ -291,8 +291,7 @@ class AgentSpec:                     # one top-level agent or sub-agent
     mcp_tool_names: list[str]        # "<server>-<tool>" or "<server>-*" expanded per Phase 0 notes
     builtin_tools: list[str]
     mcp_servers: list[str]           # server names this agent uses
-    skills: list[Skill]
-    scripts: list[Script]
+    skills: list[Skill]              # scripts are already bound into the run_script tool
 
 @dataclass
 class SessionSpec:
@@ -301,7 +300,7 @@ class SessionSpec:
     mcp_servers: dict[str, dict]     # name -> resolved config (union of main + subagents)
     prompt_version_ids: dict[str, str]  # agent name -> version id (for run records)
 
-async def build_session_spec(session, secrets, registry, agent_id) -> SessionSpec
+async def build_session_spec(session, secrets, registry, agent_id, *, script_env=None) -> SessionSpec
 ```
 - Loads the agent graph in **one round of queries** with `selectinload`: agent → tools, skills, scripts, sub-agents → their tools, skills, scripts, prompts, and MCP servers.
 - **Validation** collects *all* problems before raising one `ConfigError` with a list:
@@ -311,8 +310,8 @@ async def build_session_spec(session, secrets, registry, agent_id) -> SessionSpe
   - a missing secret;
   - a sub-agent that has its own sub-agents (one level only);
   - no active prompt.
-- The `run_script` tool is added to `custom_tools` when scripts are attached.
-- `cam.validate_agent(session, agent_id) -> list[Issue]` is exposed separately, so a UI can show problems before running.
+- The `run_script` tool is added to `custom_tools` when scripts are attached. SDK tools are defined per session, so sub-agents get their own as `run_script_1`, `run_script_2`, … (these names are reserved in the registry).
+- `cam.validate_agent(session, secrets, registry, agent_id) -> list[Issue]` is exposed separately, so a UI can show problems before running.
 
 ### Tests
 Fixtures build a realistic graph: main agent + 2 sub-agents, custom tools, MCP `*` and named tools, skills, scripts, a pinned prompt. The tests assert the exact `SessionSpec`. Each validation rule has a test, including that several problems are all reported together.
@@ -462,7 +461,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | 4 ✅ | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
 | 5 ✅ | MCP config + discovery | 1, 2 | 1 day |
 | 6 ✅ | Skills, scripts, workspace diff | 1 | 1 day |
-| 7 | Session spec builder + validation | 2–6 | 1 day |
+| 7 ✅ | Session spec builder + validation | 2–6 | 1 day |
 | 8 | SDK adapter, run_step / run_pipeline, events, cancel | 7 | 2 days |
 | 9 | Public API, CLI, docs, CI, v0.1.0 | 8 | 1 day |
 

@@ -26,6 +26,7 @@ ToolFunction = Callable[[Any, RunContext], Awaitable[str | dict[str, Any]]]
 F = TypeVar("F", bound=ToolFunction)
 
 _NAME_RE = re.compile(r"[a-z][a-z0-9_]{0,63}")
+_RESERVED_RE = re.compile(r"run_script(_\d+)?")
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,8 @@ class ToolRegistry:
             raise ToolError(
                 f"Invalid tool name {name!r}: use lowercase letters, digits and '_' (max 64, letter first)"
             )
+        if _RESERVED_RE.fullmatch(name):
+            raise ToolError(f"Tool name '{name}' is reserved for the scripts attached to an agent")
         if name in self._tools:
             raise ToolError(f"Tool '{name}' is already registered")
         registered = RegisteredTool(name, description, _params_model(fn, name), fn)

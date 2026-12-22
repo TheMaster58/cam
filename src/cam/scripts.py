@@ -120,7 +120,9 @@ class RunScriptParams(BaseModel):
     args: list[str] = Field(default_factory=list, description="Command-line arguments")
 
 
-def make_run_script_tool(scripts: Sequence[Script], base_env: Mapping[str, str]) -> RegisteredTool:
+def make_run_script_tool(
+    scripts: Sequence[Script], base_env: Mapping[str, str], *, name: str = "run_script"
+) -> RegisteredTool:
     """The `run_script` tool for an agent that has these scripts attached. It can run no others."""
     by_name = {s.name: s for s in scripts}
 
@@ -133,7 +135,7 @@ def make_run_script_tool(scripts: Sequence[Script], base_env: Mapping[str, str])
 
     listing = "\n".join(f"- {s.name}: {s.description or s.interpreter + ' script'}" for s in scripts)
     description = f"Run one of these scripts in the working directory:\n{listing}"
-    return RegisteredTool("run_script", description, RunScriptParams, run)
+    return RegisteredTool(name, description, RunScriptParams, run)
 
 
 def _format(result: ScriptResult, timeout_s: int) -> str:
