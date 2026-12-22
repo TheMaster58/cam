@@ -194,7 +194,7 @@ Plain CRUD (create an agent, attach a tool, and so on) is done by the app with t
 | `github={"token_provider": ...}` | Wraps the app's `token_provider` |
 | `events={"streaming": True}` | Always on; events are mapped to `cam.Event(type, agent, data)` and passed to `on_event` |
 | `config_directory=<empty dir>`, `enable_config_discovery=False`, `instructions={"skip_custom_instructions": True}` | **Isolation**: the host's own Copilot config (personal MCP servers, agents, skills, AGENTS.md) never leaks into a CAM session |
-| `permissions` | Approve all: the allow-lists above are the real control |
+| `permissions` | File access outside `workdir` is rejected (the SDK does not confine its file tools). Everything else is approved: the allow-lists above are the real control |
 
 **Step execution** (`run_step`):
 ```

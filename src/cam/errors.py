@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 
 class CamError(Exception):
@@ -50,3 +50,19 @@ class McpError(CamError):
 
 class ScriptError(CamError):
     """A script cannot be started."""
+
+
+class Cancelled(CamError):
+    """The app cancelled the run."""
+
+
+class RunError(CamError):
+    """An agent run failed. For a pipeline, `steps` holds the results of the steps before it."""
+
+    def __init__(self, message: str, steps: Sequence[Any] = ()) -> None:
+        super().__init__(message)
+        self.steps = list(steps)
+
+
+class AuthError(RunError):
+    """GitHub Copilot did not accept the user's token, or the app could not supply one."""

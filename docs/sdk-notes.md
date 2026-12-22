@@ -152,4 +152,12 @@ github={"token_provider": provider}
 - Cancel = `await session.abort()`, then catch `RuntimeError` from `send_and_wait`, then `disconnect()`.
 - Event handlers are **sync**. Push events onto an `asyncio.Queue` and forward them to the app's async `on_event` from a consumer task.
 - Sub-agent instances are identified by `event.agent_id`; the name comes from the `subagent.started` data.
-- `agents.default.excluded_tools` should hide tools from the main agent while sub-agents keep them (documented by the SDK). **To be confirmed in the Phase 8 live tests.** Custom tools use `exposure="explicit"` instead (already confirmed).
+- `agents.default.excluded_tools` (unqualified names) hides built-in and MCP tools from the main agent while sub-agents keep them. Confirmed. Custom tools use `exposure="explicit"` instead.
+
+## 9. Findings from Phase 8 (live, 2026-12-22)
+- **File tools are not confined to `working_directory`.** With approve-all, `view` read and `apply_patch` created files outside it. Such access goes through `permissions.on_request` (`kind` `read`/`write`, with `path`/`file_name` and `resolved_path`). Returning `PermissionDecisionReject(feedback=...)` blocks it, and the agent sees the feedback. CAM's `permission_handler` does this. It cannot confine `shell`, scripts or custom tools.
+- **Built-in sub-agents** (`explore`, `general-purpose`, `code-review`, ...) are offered by the `task` tool unless `agents.included_builtin_agents` is `[]`. CAM always sets it.
+- **A sub-agent with `tools: []`** made no tool calls and got no real tools; leaving `tools` out gives it all of them.
+- `ToolInvocation.agent_id` is set for sub-agent calls, so custom tools know which agent called.
+- `send_and_wait` raises `TimeoutError` on timeout but does **not** stop the agent: call `abort()`.
+- An `npx` MCP server works on Windows when `command` is the full path to `npx.cmd`.

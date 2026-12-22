@@ -339,7 +339,8 @@ class CopilotSdkClient(SdkClient): ...   # real implementation
    - allow-list = `custom:` + `mcp:<server>-<tool>` + expanded `builtin:` names of the main agent (+ `builtin:task` when there are sub-agents, `builtin:skill` when there are skills);
    - sub-agents → `agents.definitions`, each with its own `mcp_servers` and unqualified `tools`;
    - `skills.directories=[skills_dir]`;
-   - `permissions` approve-all;
+   - `permissions`: approve all, except file access outside `workdir` (docs/sdk-notes.md §9);
+   - `agents.included_builtin_agents=[]`, and `agents.default.excluded_tools` = what only sub-agents may use;
    - `events.streaming=True`;
    - **isolation** on every session: CAM-owned empty `config_directory`, `enable_config_discovery=False`, `instructions.skip_custom_instructions=True`, `mcp.disabled_servers=["github-mcp-server"]`;
    - `send_and_wait(..., timeout=step_timeout_s)` (the SDK default is 60s); cancel = `session.abort()`.
@@ -354,7 +355,7 @@ class CopilotSdkClient(SdkClient): ...   # real implementation
 5. Always disconnects the session in `finally`.
 
 `FakeSdkClient` (in `cam/testing.py`, which is shipped so apps can use it in their own tests):
-- scripted behavior: a list of actions such as `emit event`, `call tool X with params`, `write file`, `return message`, `raise`;
+- scripted behavior: one script per run, either the final message or an async function that can emit events, call tools, write files, return or raise;
 - records the prompt and the converted spec for assertions.
 
 ### 8.2 `cam/runtime.py`
@@ -462,7 +463,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | 5 ✅ | MCP config + discovery | 1, 2 | 1 day |
 | 6 ✅ | Skills, scripts, workspace diff | 1 | 1 day |
 | 7 ✅ | Session spec builder + validation | 2–6 | 1 day |
-| 8 | SDK adapter, run_step / run_pipeline, events, cancel | 7 | 2 days |
+| 8 ✅ | SDK adapter, run_step / run_pipeline, events, cancel | 7 | 2 days |
 | 9 | Public API, CLI, docs, CI, v0.1.0 | 8 | 1 day |
 
 Phases 2, 3, 4 and 6 are independent of each other once Phase 1 is done, and can be built in any order.
