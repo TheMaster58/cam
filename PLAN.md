@@ -84,7 +84,7 @@ erDiagram
 | Table | Key columns |
 |---|---|
 | `cam_secrets` | `id, name (unique), ciphertext, description, updated_at`. Plaintext never leaves `secrets.py` except when a run resolves it |
-| `cam_mcp_servers` | `id, name (unique), type (local\|http\|sse), command, args jsonb, url, env jsonb, headers jsonb, timeout_ms, enabled`. Values in `env` and `headers` may hold `${secret:NAME}` |
+| `cam_mcp_servers` | `id, name (unique), type (local\|http\|sse), command, args jsonb, url, env jsonb, headers jsonb, timeout_ms, enabled`. Values in `args`, `url`, `env` and `headers` may hold `${secret:NAME}` |
 | `cam_mcp_tools` | `id, server_id, name, description, input_schema jsonb, discovered_at`. A cache that the UI reads to show which tools can be picked |
 | `cam_prompts` | `id, name (unique), active_version_id` |
 | `cam_prompt_versions` | `id, prompt_id, version int, content text, note, created_by, created_at`, with `unique(prompt_id, version)`. Rows are never changed: an edit adds a new row |

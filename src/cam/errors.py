@@ -25,3 +25,7 @@ class ConfigError(CamError):
 
 class ToolError(CamError):
     """A custom tool is declared or registered incorrectly."""
+
+
+class McpError(CamError):
+    """An MCP server could not be reached or did not answer properly."""

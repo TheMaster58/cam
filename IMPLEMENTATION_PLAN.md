@@ -218,11 +218,11 @@ Decorator registration, schema output, context injection, error capture, truncat
 ### `cam/mcp.py`
 ```python
 async def resolved_server_config(session, secrets, server: McpServer) -> dict   # secrets resolved, SDK-shaped
-async def discover_tools(session, secrets, server_id, timeout_s=30) -> list[McpTool]
+async def discover_tools(session, secrets, server_id, timeout_s=30) -> DiscoveryResult
 ```
 - `discover_tools` uses the official `mcp` client:
   - `stdio_client(StdioServerParameters(command, args, env))` for `local`;
-  - `streamablehttp_client(url, headers)` for `http`;
+  - `streamable_http_client(url, http_client=...)` for `http`;
   - `sse_client(url, headers)` for `sse`.
 - Then: `initialize()` → `list_tools()` (following pagination) → **replace** the server's rows in `cam_mcp_tools` (delete the ones that are gone, upsert the rest) with `discovered_at=now()`.
 - Agent tool links that point to tools that no longer exist are **kept** but reported: `discover_tools` returns a `DiscoveryResult(tools, missing_referenced: list[(agent, tool)])` so the UI can warn.
@@ -460,7 +460,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | 2 ✅ | Secrets | 1 | 0.5 day |
 | 3 ✅ | Prompt versioning | 1 | 0.5 day |
 | 4 ✅ | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
-| 5 | MCP config + discovery | 1, 2 | 1 day |
+| 5 ✅ | MCP config + discovery | 1, 2 | 1 day |
 | 6 | Skills, scripts, workspace diff | 1 | 1 day |
 | 7 | Session spec builder + validation | 2–6 | 1 day |
 | 8 | SDK adapter, run_step / run_pipeline, events, cancel | 7 | 2 days |
