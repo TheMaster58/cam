@@ -136,7 +136,7 @@ v = await cam.prompts.create_version(session, prompt_id, content, note, created_
 await cam.prompts.activate(session, prompt_id, v.id)
 
 # --- MCP discovery (fills cam_mcp_tools) ---
-tools = await cam.mcp.discover_tools(session, server_id)
+result = await cam.mcp.discover_tools(session, cam.secret_backend(), server_id)
 
 # --- run one step (the building block; the app persists state between steps) ---
 step = await cam.run_step(

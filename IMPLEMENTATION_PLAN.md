@@ -413,14 +413,14 @@ Module-level conveniences `cam.run_step(...)` and `cam.run_pipeline(...)` use a 
 
 ### 9.1 `cam/__init__.py`: the stable surface
 ```python
-from cam.config import configure  # configure(database_url=None, secret_keys=..., registry=None)
+from cam.config import configure  # configure(secret_keys=..., registry=None, ...); also shutdown(), secret_backend()
 from cam.db import create_engine, sessionmaker, Base, models
 from cam import migrate, secrets, prompts, mcp, builtins, workspace
 from cam.tools import tool, registry, ToolRegistry
 from cam.context import RunContext
 from cam.events import Event
 from cam.runtime import Runtime, run_step, run_pipeline, run_agent, StepResult, PipelineResult
-from cam.spec import validate_agent
+from cam.config import validate_agent                          # (session, agent_id)
 from cam.errors import *
 ```
 Everything else is internal (`_`-prefixed or not re-exported).
@@ -432,7 +432,7 @@ cam secrets set <name> [--from-stdin] | cam secrets list | cam secrets delete <n
 cam mcp discover <server-name>
 cam validate agent <name>
 cam run agent <name> --prompt "..." [--workdir .]                   # uses your Copilot login
-cam run pipeline <name> --input "..." [--start-at N] [--workdir .]  # prints events and stops at gates
+cam run pipeline <name> --input "..." [--start-at N --previous TEXT] [--workdir .]  # prints events and stops at gates
 cam seed example                                                     # inserts a small demo agent and pipeline
 ```
 `cam seed example` + `cam run pipeline demo` is the **manual end-to-end check** that needs no Cognitest.
@@ -464,14 +464,14 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | 6 ✅ | Skills, scripts, workspace diff | 1 | 1 day |
 | 7 ✅ | Session spec builder + validation | 2–6 | 1 day |
 | 8 ✅ | SDK adapter, run_step / run_pipeline, events, cancel | 7 | 2 days |
-| 9 | Public API, CLI, docs, CI, v0.1.0 | 8 | 1 day |
+| 9 ✅ | Public API, CLI, docs, CI, v0.1.0 | 8 | 1 day |
 
 Phases 2, 3, 4 and 6 are independent of each other once Phase 1 is done, and can be built in any order.
 
 ## What Cognitest needs from v0.1.0 (acceptance check)
-- [ ] `cam.migrate.upgrade(url)` sets up a fresh DB; version table `cam_alembic_version`.
-- [ ] Cognitest can register `call_api` / `run_playwright` with `@cam.tool` and read `ctx.extras`, `ctx.emit` and `ctx.cancelled`.
-- [ ] `run_step` with `feedback`, `workdir` (a git worktree), `token_provider` (the user's `gho_` token), `on_event` and `cancel_event` returns `changed_files`.
-- [ ] `requires_approval` stored on steps; `run_pipeline` pauses there.
-- [ ] Secrets API usable for Cognitest's service credentials (`resolve_placeholders` for env maps).
-- [ ] `FakeSdkClient` lets Cognitest test its orchestrator without Copilot.
+- [x] `cam.migrate.upgrade(url)` sets up a fresh DB; version table `cam_alembic_version`.
+- [x] Cognitest can register `call_api` / `run_playwright` with `@cam.tool` and read `ctx.extras`, `ctx.emit` and `ctx.cancelled`.
+- [x] `run_step` with `feedback`, `workdir` (a git worktree), `token_provider` (the user's `gho_` token), `on_event` and `cancel_event` returns `changed_files`.
+- [x] `requires_approval` stored on steps; `run_pipeline` pauses there.
+- [x] Secrets API usable for Cognitest's service credentials (`resolve_placeholders` for env maps).
+- [x] `FakeSdkClient` lets Cognitest test its orchestrator without Copilot.

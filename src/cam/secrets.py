@@ -6,6 +6,7 @@ the database alone never holds usable secrets. As everywhere in CAM, functions n
 
 from __future__ import annotations
 
+import builtins
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -13,7 +14,8 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete as sql_delete
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -87,7 +89,7 @@ class DbSecretBackend:
         )
 
     async def delete(self, session: AsyncSession, name: str) -> None:
-        deleted = await session.scalar(delete(Secret).where(Secret.name == name).returning(Secret.id))
+        deleted = await session.scalar(sql_delete(Secret).where(Secret.name == name).returning(Secret.id))
         if deleted is None:
             raise SecretNotFound(f"Secret '{name}' not found")
 
@@ -143,9 +145,9 @@ async def resolve_placeholders(
     return _map_strings(value, lambda s: _PLACEHOLDER_RE.sub(lambda m: values[m[1]], s))
 
 
-def find_placeholders(value: Any) -> set[str]:
+def find_placeholders(value: Any) -> builtins.set[str]:
     """Names of all secrets referenced anywhere in `value`."""
-    found: set[str] = set()
+    found: builtins.set[str] = builtins.set()
 
     def collect(s: str) -> str:
         found.update(_PLACEHOLDER_RE.findall(s))
@@ -153,6 +155,30 @@ def find_placeholders(value: Any) -> set[str]:
 
     _map_strings(value, collect)
     return found
+
+
+async def get(session: AsyncSession, name: str) -> str:
+    """The value of a secret, from the backend set up with cam.configure()."""
+    return await _configured().get(session, name)
+
+
+async def set(session: AsyncSession, name: str, value: str, description: str | None = None) -> None:
+    """Create or overwrite a secret in the backend set up with cam.configure()."""
+    await _configured().set(session, name, value, description)
+
+
+async def delete(session: AsyncSession, name: str) -> None:
+    await _configured().delete(session, name)
+
+
+async def list_names(session: AsyncSession) -> list[SecretInfo]:
+    return await _configured().list_names(session)
+
+
+def _configured() -> SecretBackend:
+    from cam.config import secret_backend  # cam.config imports this module
+
+    return secret_backend()
 
 
 def redact(text: str, secrets: Iterable[str]) -> str:
