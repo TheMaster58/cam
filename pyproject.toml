@@ -17,6 +17,7 @@ dependencies = [
     "mcp~=1.30",
     "pathspec~=0.12",
     "pyyaml~=6.0",
+    "pywin32>=310; sys_platform == 'win32'",
 ]
 
 [project.scripts]
@@ -30,6 +31,7 @@ dev = [
     "mypy~=1.14",
     "python-dotenv~=1.0",
     "types-pyyaml",
+    "types-pywin32",
 ]
 
 [build-system]

@@ -255,11 +255,11 @@ async def run_script(script: Script, args: list[str], workdir: Path, *, env: Map
 def make_run_script_tool(scripts: list[Script], base_env: Mapping[str, str]) -> RegisteredTool
 ```
 - Writes the content to `workdir/.cam/scripts/<name>.<ext>` and runs it with `asyncio.create_subprocess_exec`:
-  - interpreter: `python` → `sys.executable`; `bash` → `shutil.which("bash")` (Git Bash on Windows); `node` → `shutil.which("node")`;
+  - interpreter: `python` → `sys.executable`; `bash` → Git Bash on Windows (found through `git`, since `bash` on PATH may be the WSL launcher), else `shutil.which("bash")`; `node` → `shutil.which("node")`;
   - never `shell=True`;
   - `cwd=workdir`.
 - **Environment:** a minimal base (`PATH`, `SYSTEMROOT`/`TEMP` on Windows, `HOME`/`USERPROFILE`) plus whatever the app passes. CAM's own secrets and DB URL are **never** inherited.
-- Timeout or cancel kills the **process tree**: `CREATE_NEW_PROCESS_GROUP` + `taskkill /T /F` on Windows, `start_new_session` + `killpg` on POSIX.
+- Timeout or cancel kills the **process tree**: a job object on Windows (`taskkill /T` loses children whose parent has exited), `start_new_session` + `killpg` on POSIX. Background processes also end when the script ends.
 - Generated tool: `run_script(name: str, args: list[str] = [])`. It rejects names not attached to the agent, and returns a compact text result (exit code, stdout and stderr, truncated from the middle).
 
 ### 6.3 `cam/workspace.py`
@@ -268,9 +268,9 @@ def snapshot(root: Path, ignore: PathSpec) -> dict[str, tuple[int, str]]   # rel
 def diff(before, after) -> dict[str, Literal["added", "modified", "deleted"]]
 def load_ignore(root: Path) -> PathSpec                                    # defaults + root/.cam-ignore (gitwildmatch)
 ```
-- Default ignores: `.git/`, `node_modules/`, `.cam/`, `__pycache__/`, `playwright-report/`, `test-results/`.
+- Default ignores: `.git` (a file in a git worktree), `node_modules/`, `.cam/`, `__pycache__/`, `playwright-report/`, `test-results/`.
 - Paths are POSIX-style relative paths (`a/b.txt`) on every OS.
-- Size is compared first and the hash is computed only when the size matches, which keeps large trees fast.
+- Every file is hashed: the old content is gone by the time of the second snapshot. Large trees are kept fast by the ignores.
 
 ### Tests
 Skill materialization layout and path escape; script success, non-zero exit, timeout kill (a script that sleeps 60s with timeout 1s finishes in under 3s), cancel, env isolation (a parent env var is not visible), unknown script name; workspace add/modify/delete detection and ignore rules.
@@ -461,7 +461,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | 3 ✅ | Prompt versioning | 1 | 0.5 day |
 | 4 ✅ | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
 | 5 ✅ | MCP config + discovery | 1, 2 | 1 day |
-| 6 | Skills, scripts, workspace diff | 1 | 1 day |
+| 6 ✅ | Skills, scripts, workspace diff | 1 | 1 day |
 | 7 | Session spec builder + validation | 2–6 | 1 day |
 | 8 | SDK adapter, run_step / run_pipeline, events, cancel | 7 | 2 days |
 | 9 | Public API, CLI, docs, CI, v0.1.0 | 8 | 1 day |

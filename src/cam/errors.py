@@ -29,3 +29,7 @@ class ToolError(CamError):
 
 class McpError(CamError):
     """An MCP server could not be reached or did not answer properly."""
+
+
+class ScriptError(CamError):
+    """A script cannot be started."""
