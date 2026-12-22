@@ -22,6 +22,9 @@ TABLE_PREFIX = "cam_"
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    # Read server-generated values (updated_at) back after UPDATE too. Otherwise they are expired and
+    # the next access lazy-loads, which fails in async code.
+    __mapper_args__ = {"eager_defaults": True}  # noqa: RUF012
 
 
 class IdMixin:

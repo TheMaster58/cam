@@ -17,3 +17,7 @@ class SecretError(CamError):
 
 class SecretNotFound(SecretError, NotFound):
     """No secret with that name is stored."""
+
+
+class ConfigError(CamError):
+    """The stored configuration (agents, prompts, ...) cannot be used as it is."""
