@@ -15,7 +15,7 @@ Implements the design in [PLAN.md](PLAN.md). Each phase ends with **working, tes
 | Async | All DB and runtime APIs are `async`. Sync is used only in the CLI entry points (`asyncio.run`) and Alembic glue |
 | DB access | SQLAlchemy 2.0 typed ORM (`Mapped[...]`), driver **asyncpg**. Functions take an `AsyncSession` and **never commit**: the caller owns the transaction |
 | IDs / time | `UUID` primary keys (`gen_random_uuid()` server default), `timestamptz` with `server_default=now()`, `updated_at` via `onupdate` |
-| Errors | One hierarchy in `cam/errors.py`: `CamError` → `NotFound`, `ConfigError`, `SecretError`, `ToolError`, `McpError`, `ScriptError`, `RunError`, `Cancelled` |
+| Errors | One hierarchy in `cam/errors.py`: `CamError` → `NotFound`, `ConfigError`, `SecretError` (→ `SecretNotFound`, also a `NotFound`), `ToolError`, `McpError`, `ScriptError`, `RunError`, `Cancelled` |
 | SDK isolation | **Only `cam/_sdk.py` imports `copilot`.** The rest of CAM talks to a small `SdkClient` protocol, so a fake is used in tests and SDK changes are confined to one file |
 | Lint / types | `ruff` (lint + format), `mypy --strict` on `src/` |
 | Tests | `pytest`, `pytest-asyncio` (auto mode), local Postgres DB `cam_test`. Markers: `mcp` (spawns Node/Python MCP servers), `live` (real Copilot calls, opt-in) |
@@ -129,7 +129,7 @@ class SecretBackend(Protocol):
 class DbSecretBackend(SecretBackend):
     def __init__(self, keys: str | list[str]): ...                    # MultiFernet: first key encrypts, all decrypt
 
-async def resolve_placeholders(session, backend, value: Any) -> Any  # walks str/dict/list; replaces ${secret:NAME}
+async def resolve_placeholders(session, backend, value: Any, *, where: str | None = None) -> Any  # walks str/dict/list; replaces ${secret:NAME}
 def find_placeholders(value: Any) -> set[str]                        # used for validation and "where used"
 def redact(text: str, secrets: Iterable[str]) -> str                 # replaces secret values with ***
 async def rotate(session, backend) -> int                            # re-encrypts all rows with the newest key
@@ -457,7 +457,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 |---|---|---|---|
 | 0 ✅ | Repo, tooling, DBs, **SDK facts confirmed** ([docs/sdk-notes.md](docs/sdk-notes.md)) | — | 0.5–1 day |
 | 1 ✅ | Models + bundled migrations | 0 | 1 day |
-| 2 | Secrets | 1 | 0.5 day |
+| 2 ✅ | Secrets | 1 | 0.5 day |
 | 3 | Prompt versioning | 1 | 0.5 day |
 | 4 | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
 | 5 | MCP config + discovery | 1, 2 | 1 day |

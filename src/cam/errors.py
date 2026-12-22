@@ -1,0 +1,19 @@
+"""Every error CAM raises on purpose derives from CamError."""
+
+from __future__ import annotations
+
+
+class CamError(Exception):
+    """Base class for all CAM errors."""
+
+
+class NotFound(CamError):
+    """A requested object does not exist."""
+
+
+class SecretError(CamError):
+    """A secret is missing, unreadable or misconfigured. Messages never contain secret values."""
+
+
+class SecretNotFound(SecretError, NotFound):
+    """No secret with that name is stored."""
