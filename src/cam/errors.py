@@ -21,3 +21,7 @@ class SecretNotFound(SecretError, NotFound):
 
 class ConfigError(CamError):
     """The stored configuration (agents, prompts, ...) cannot be used as it is."""
+
+
+class ToolError(CamError):
+    """A custom tool is declared or registered incorrectly."""

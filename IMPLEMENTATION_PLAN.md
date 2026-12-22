@@ -204,7 +204,7 @@ registry = ToolRegistry()                       # default global registry; apps 
 - Duplicate names raise at registration. Names are validated (`^[a-z][a-z0-9_]{0,63}$`).
 
 ### `cam/builtins.py`
-`catalog() -> list[BuiltinGroup(group, description, risky, expands_to)]` and `expand(groups) -> list[str]`, a static table taken from docs/sdk-notes.md §6. The groups are `files.read`, `files.write`, `shell` (risky), `web.fetch` (risky), `skills` and `delegate`; the last two are added automatically by the spec builder. The real tool names depend on the model and OS, which is why agents store groups and not raw names.
+`catalog() -> list[BuiltinGroup(group, description, expands_to, risky, automatic)]` and `expand(groups) -> list[str]`, a static table taken from docs/sdk-notes.md §6. The groups are `files.read`, `files.write`, `shell` (risky), `web.fetch` (risky), `skills` and `delegate`; the last two are added automatically by the spec builder. The real tool names depend on the model and OS, which is why agents store groups and not raw names.
 
 ### Tests
 Decorator registration, schema output, context injection, error capture, truncation, duplicate detection, catalog contains no duplicates.
@@ -459,7 +459,7 @@ Tag `v0.1.0` and push. In a fresh venv, run `uv pip install "copilot-agent-manag
 | 1 ✅ | Models + bundled migrations | 0 | 1 day |
 | 2 ✅ | Secrets | 1 | 0.5 day |
 | 3 ✅ | Prompt versioning | 1 | 0.5 day |
-| 4 | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
+| 4 ✅ | Tool registry, RunContext, builtins catalog | 0 | 0.5 day |
 | 5 | MCP config + discovery | 1, 2 | 1 day |
 | 6 | Skills, scripts, workspace diff | 1 | 1 day |
 | 7 | Session spec builder + validation | 2–6 | 1 day |
